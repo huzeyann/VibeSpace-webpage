@@ -197,16 +197,16 @@
 
   <div class="blog-prose">
     <p>
-      Current models return one of two things. They keep one instrument and borrow the look of the other photo,
+      Current models keep one instrument and borrow the look of the other photo,
       or they paste parts of both instruments together. Neither result is new.
     </p>
     <p>
-      The blend on the right is different. The musician holds a small, round-bodied instrument that is plucked like a guitar
-      but is close to a violin in size. That is roughly a lute. Neither photo contains a lute and nobody asked for one,
-      yet it is a sensible answer to the question of what lies between a violin and a guitar.
+      Our blend shows a small, round-bodied instrument that is plucked like a guitar: roughly a lute.
+      Neither photo contains a lute, yet it is a sensible answer to what lies between a violin and a guitar.
     </p>
     <p>
-      This page explains why current models miss blends like this one, and how to produce them.
+      <strong>Vibe Space</strong> finds what the two images share, here the instrument and how it is played,
+      and blends along it on a path that stays among plausible images.
     </p>
   </div>
 </section>
@@ -228,16 +228,15 @@
       <strong>Two ways from a violinist (A) to a guitarist (B).</strong>
       Color shows density: how common that kind of image is in the data the model has seen. Orange is common and blue is rare.
       The gray path stays in common territory and returns familiar results: style transfer (GPT) or composed parts (Gemini).
-      The dashed paths leave the plausible images and end in noise or in a garbled picture.
       The magenta path crosses a region the model rarely visits and passes through a lute.
-      The figure illustrates the idea. It is not a measurement.
+      The dashed paths leave the plausible images and end in noise or in a garbled picture.
+      The figure is an illustration, not a measurement.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
     <p>
-      The gray path is the safe one. It stays where the model has seen many images, so every stop looks fine.
-      Every stop is also something we have seen before.
+      The gray path is safe. Every stop looks fine, and every stop is something we have seen before.
     </p>
     <p>
       The interesting images are in the blue valley, where data is rare. The psychologist Sarnoff Mednick described creativity
@@ -245,13 +244,9 @@
       and "meaningful" is arriving at a real instrument instead of noise.
     </p>
     <p>
-      Rare is not the same as invalid, and the difference matters for the rest of this page.
-      A lute is rare: few photos in any dataset show one. It is still a perfectly good image.
-      Noise and garbled pictures are another matter. They are not rare images, because they are not images of anything.
-      Later on we call the places in feature space where they live <em>holes</em>.
-      The figure draws everything on one surface, so the dashed paths and the magenta path seem to enter the same blue region.
-      The difference is that the magenta path stays on the surface of plausible images, and the dashed paths fall off it.
-      Creative blending means crossing the rare region without falling into a hole.
+      Rare is not the same as invalid. A lute is rare, because few photos show one, but it is a perfectly good image.
+      Noise and garbled pictures are not images of anything. In the figure, the magenta path and the dashed paths all enter
+      the blue region. The magenta path stays among plausible images, and the dashed paths leave them.
     </p>
   </div>
 </section>
@@ -261,7 +256,7 @@
   <div class="blog-prose">
     <h2>What is a vibe? Try it yourself</h2>
     <p>
-      Before the method, the word. For each pair below, ask yourself what the two images have in common. Then open the answer.
+      For each pair below, ask yourself what the two images have in common. Then open the answer.
     </p>
   </div>
 
@@ -294,13 +289,13 @@
 
   <div class="blog-prose">
     <p>
-      The answers were written by the ten participants in our user study. Each pair has many things in common,
-      such as the framing, the lighting or the background, but those are not what makes the pair interesting.
-      People go straight to one attribute. We call that attribute the <strong>vibe</strong><sup><a href="#fn1" id="ref1">1</a></sup>.
+      The answers come from the participants in our user study. Each pair has many things in common,
+      such as the framing, the lighting or the background, but people go straight to one attribute.
+      We call that attribute the <strong>vibe</strong><sup><a href="#fn1" id="ref1">1</a></sup>.
     </p>
     <p>
-      For the violinist and the guitarist, the vibe is the instrument and how it is played, not the color of the photo or the background.
-      <strong>Vibe Blending</strong> is the task this page is about: generate a coherent image that merges two inputs along their vibe.
+      For the violinist and the guitarist, the vibe is the instrument, not the color of the photo or the background.
+      <strong>Vibe Blending</strong> is the task of generating a coherent image that merges two inputs along their vibe.
     </p>
     <p id="fn1" class="blog-note">
       <sup>1</sup> The term "vibe," short for "vibration," originated in 1960s jazz slang to describe the mood or feeling
@@ -313,9 +308,6 @@
 <section id="why-hard" class="blog-section">
   <div class="blog-prose">
     <h2>Why current models miss it</h2>
-    <p>
-      There are two separate ways to fail.
-    </p>
 
     <h3>Failure 1: blending the wrong attribute</h3>
     <p>
@@ -359,8 +351,8 @@
   <div class="blog-prose">
     <p>
       Why are the in-between frames so bad? A feature space such as CLIP's has many dimensions, and most of it does not correspond
-      to any plausible image. We call these regions <strong>holes</strong>. Decode a point inside a hole and the result is a
-      distorted, implausible or low-quality image.
+      to any plausible image. We call these regions <strong>holes</strong>. They are where the dashed paths in the first figure end:
+      decode a point inside a hole and the result is a distorted or implausible image.
     </p>
     <p>
       Our hypothesis is that holes come from a mismatch of dimensions. Real images occupy a thin, curved, low-dimensional set
@@ -412,6 +404,7 @@
         <strong>Draw a straight line, then map it back.</strong>
         In the unrolled coordinates, the straight line from A to B stays on the data.
         Mapping each point of that line back to the original space gives a curved path that follows the band.
+        We call this step the <strong>inverse mapping</strong>.
       </li>
     </ol>
   </div>
@@ -442,17 +435,21 @@
 
   <div class="blog-prose">
     <p>
-      A note on the name. A diffusion map has nothing to do with the diffusion models that generate images.
+      A diffusion map has nothing to do with the diffusion models that generate images.
       It is a classical manifold-learning method, named after a random walk that diffuses over the graph.
     </p>
-    <p>
-      For readers who want the two formulas: step 3 first interpolates between the coordinates of A and B,
-      $$ \mathbf{\Psi}_t(\mathbf{x}_\alpha) = (1-\alpha)\,\mathbf{\Psi}_t(\mathbf{x}_A) + \alpha\,\mathbf{\Psi}_t(\mathbf{x}_B), \qquad \alpha \in [0, 1], $$
-      and then looks for the point in the original space whose coordinates match the interpolated ones:
-      $$ \gamma(\alpha) = \arg\min_{\mathbf{x^*}} \big\| \mathbf{\Psi}_t(\mathbf{x^*}) - \mathbf{\Psi}_t(\mathbf{x}_\alpha) \big\|_2^2 . $$
-      Here \(\mathbf{\Psi}_t\) is the diffusion map, and \(t\) is the number of random-walk steps.
-      We call the second formula the <strong>inverse mapping</strong>.
-    </p>
+
+    <details class="blog-details">
+      <summary>The two formulas behind step 3</summary>
+      <p>
+        Step 3 first interpolates between the coordinates of A and B,
+        $$ \mathbf{\Psi}_t(\mathbf{x}_\alpha) = (1-\alpha)\,\mathbf{\Psi}_t(\mathbf{x}_A) + \alpha\,\mathbf{\Psi}_t(\mathbf{x}_B), \qquad \alpha \in [0, 1], $$
+        and then looks for the point in the original space whose coordinates match the interpolated ones:
+        $$ \gamma(\alpha) = \arg\min_{\mathbf{x^*}} \big\| \mathbf{\Psi}_t(\mathbf{x^*}) - \mathbf{\Psi}_t(\mathbf{x}_\alpha) \big\|_2^2 . $$
+        Here \(\mathbf{\Psi}_t\) is the diffusion map, and \(t\) is the number of random-walk steps.
+        The second formula is the inverse mapping.
+      </p>
+    </details>
 
     <details class="blog-details">
       <summary>How is a point mapped back in the toy example?</summary>
@@ -476,7 +473,6 @@
       <p>
         In two dimensions we can find the best point by gradient descent, because the gradient
         \(\nabla_{\mathbf{x}^*}\mathbf{\Psi}_t(\mathbf{x}^*)\) can be computed directly.
-        For real images this is too slow, which is why the next section trains a small network to do the job.
       </p>
     </details>
 
@@ -502,7 +498,7 @@
   <div class="blog-prose">
     <h2>From the toy example to real images</h2>
     <p>
-      The recipe stays the same. Four things change when the points are no longer dots on a page.
+      The recipe stays the same when the points are no longer dots on a page.
     </p>
   </div>
 
@@ -560,11 +556,9 @@
     </p>
 
     <p>
-      Put together, this is the one-sentence summary from our paper:
-      Vibe Space is a hierarchical graph manifold that learns low-dimensional geodesics in feature spaces like CLIP,
-      enabling smooth and semantically consistent transitions between concepts.
-      Each term now has a meaning. The <em>graph</em> is the neighbor graph over patches. <em>Geodesics</em> are paths that follow the manifold.
-      <em>Low-dimensional</em> refers to the six-dimensional space. <em>Hierarchical</em> is explained in the first folded note below.
+      In the paper's words, Vibe Space is a hierarchical graph manifold that learns low-dimensional geodesics in feature spaces like CLIP.
+      The <em>graph</em> is the neighbor graph over patches, <em>geodesics</em> are paths that follow the manifold,
+      and <em>hierarchical</em> means that the coordinates are used at several scales at once.
     </p>
 
     <details class="blog-details">
@@ -622,10 +616,6 @@
         diffusion-map coordinates. In symbols, the Gram matrix \(\mathbf{z}\mathbf{z}^\top\) is matched to the flag-space kernel.
         The decoder is trained to reconstruct the CLIP feature of each patch from its Vibe Space code.
         A regularization term on random samples helps the networks behave away from the observed points.
-      </p>
-      <p>
-        Blending then runs in four steps: train the Vibe Space, match regions between the two images,
-        interpolate along a straight line in Vibe Space, and decode the line and generate images.
       </p>
     </details>
   </div>
@@ -877,7 +867,7 @@
   <div class="blog-prose">
     <h2>How do we know a blend is creative?</h2>
     <p>
-      "Creative" is hard to measure. We approached it in four ways, and each one taught us something different.
+      "Creative" is hard to measure, so we approached it in four ways.
     </p>
 
     <h3>1. Ask people which pairs are worth blending</h3>
@@ -927,7 +917,7 @@
       </tbody>
       <caption>
         <strong>Human preference.</strong>
-        Totally Looks Like: 44 pairs, six raters; the High, Medium and Low groups hold 15, 14 and 15 pairs.
+        Totally Looks Like: 44 pairs, six raters.
         Architecture: 300 pairs of building designs, four raters. GPT is GPT Image 1 and Gemini is Gemini 2.5 Flash Image.
       </caption>
     </table>
@@ -936,7 +926,7 @@
   <div class="blog-prose">
     <p>
       On the hard pairs, people chose our blend three times as often as the next method. On the easy pairs, GPT was chosen most often.
-      The advantage of Vibe Space grows with difficulty. This fits the picture from the start of the page:
+      This fits the first figure:
       when two images are close, the familiar path is good enough, and when they are far apart, a method has to cross the rare region.
       The Architecture pairs are more closely related than the Totally Looks Like pairs, which may explain the small margin over CLIP Avg there.
     </p>
@@ -1055,9 +1045,6 @@
 <section id="failure-cases" class="blog-section">
   <div class="blog-prose">
     <h2>Where it fails</h2>
-    <p>
-      Four failure cases, each with what you see and why it happens.
-    </p>
 
     <h3>Entangled vibes</h3>
     <p>
