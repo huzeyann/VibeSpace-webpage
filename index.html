@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="description"
@@ -28,7 +28,6 @@
   <script src="./static/js/index.js"></script>
 
   <!-- MathJax for LaTeX rendering -->
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
@@ -36,14 +35,15 @@
 <!-- Table of Contents Navigation - Always on top -->
 <nav id="toc-nav" class="toc-navbar" style="position: fixed; top: 0; left: 0; right: 0; width: 100%; z-index: 99999; background: #ffffff; padding: 0.75rem 0; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
   <div class="toc-container" style="max-width: 1200px; margin: 0 auto; padding: 0 1rem; display: flex; justify-content: center; align-items: center;">
-    <ul class="toc-menu" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: row; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <ul class="toc-menu" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: row; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0;">
       <li style="display: inline-block; margin: 0; padding: 0;"><a href="#" class="toc-link"><i class="fas fa-home" style="margin-right: 0.5rem;"></i>Overview</a></li>
-      <li style="display: inline-block; margin: 0; padding: 0;"><a href="#blending-results" class="toc-link"><i class="fas fa-images" style="margin-right: 0.5rem;"></i>Vibe Blending</a></li>
-      <li style="display: inline-block; margin: 0; padding: 0;"><a href="#baseline-comparison" class="toc-link"><i class="fas fa-balance-scale" style="margin-right: 0.5rem;"></i>Baseline Comparison</a></li>
-      <li style="display: inline-block; margin: 0; padding: 0;"><a href="#method" class="toc-link"><i class="fas fa-cogs" style="margin-right: 0.5rem;"></i>Method</a></li>
+      <li style="display: inline-block; margin: 0; padding: 0;"><a href="#vibe" class="toc-link"><i class="fas fa-lightbulb" style="margin-right: 0.5rem;"></i>What is a vibe</a></li>
+      <li style="display: inline-block; margin: 0; padding: 0;"><a href="#why-hard" class="toc-link"><i class="fas fa-question-circle" style="margin-right: 0.5rem;"></i>Why it is hard</a></li>
+      <li style="display: inline-block; margin: 0; padding: 0;"><a href="#method" class="toc-link"><i class="fas fa-project-diagram" style="margin-right: 0.5rem;"></i>The idea</a></li>
+      <li style="display: inline-block; margin: 0; padding: 0;"><a href="#real-images" class="toc-link"><i class="fas fa-images" style="margin-right: 0.5rem;"></i>Real images</a></li>
       <li style="display: inline-block; margin: 0; padding: 0;"><a href="#capabilities" class="toc-link"><i class="fas fa-star" style="margin-right: 0.5rem;"></i>Capabilities</a></li>
       <li style="display: inline-block; margin: 0; padding: 0;"><a href="#evaluation" class="toc-link"><i class="fas fa-clipboard-check" style="margin-right: 0.5rem;"></i>Evaluation</a></li>
-      <li style="display: inline-block; margin: 0; padding: 0;"><a href="#failure-cases" class="toc-link"><i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>Failure Cases</a></li>
+      <li style="display: inline-block; margin: 0; padding: 0;"><a href="#failure-cases" class="toc-link"><i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>Limits</a></li>
     </ul>
   </div>
 </nav>
@@ -83,7 +83,7 @@
               <a href="https://yutongbai.com" target="_blank">Yutong Bai</a><sup>3</sup>,
             </span>
             <span class="author-block">
-              <a href="https://www.cis.upenn.edu/~jshi" target="_blank">Jianbo Shi</a><sup>1</sup>,
+              <a href="https://www.cis.upenn.edu/~jshi" target="_blank">Jianbo Shi</a><sup>1</sup>
             </span>
           </div>
 
@@ -156,46 +156,502 @@
   </div>
 </section>
 
-<section id="teaser" class="hero teaser">
-  <div class="container is-max-desktop">
-    <div class="hero-body">
-      <img src="./static/images/figures/teaser.png" alt="Teaser figure" style="width: 100%; border-radius: 10px;">
-      <div class="has-text-centered" style="margin-top: 1rem; padding: 0 2rem;">
-        <h2 class="subtitle is-5" style="font-weight: 200; line-height: 1.3; max-width: 900px; margin: 0 auto;">
-          We introduce <strong>Vibe Space</strong>, a hierarchical graph manifold that learns low-dimensional geodesics in feature spaces like CLIP, enabling smooth and semantically consistent transitions between concepts.
-        </h2>
+<!-- 1. Opening example -->
+<section id="teaser" class="blog-section" style="padding-top: 0.5rem;">
+  <div class="blog-prose">
+    <h2>Can a model blend two images into something new that still makes sense?</h2>
+    <p class="blog-lead">
+      Take a photo of a violinist and a photo of a guitarist, and ask for a blend of the two.
+    </p>
+  </div>
 
-        <div class="content has-text-justified" style="margin-top: 2rem; padding: 0 2rem;">
-          <p style="margin-bottom: 1rem;">
-            Consider blending a musician playing a violin with one playing a guitar. Different approaches identify different relevant attributes:
-          </p>
-          <ul style="margin-left: 2rem; margin-bottom: 1rem; list-style-type: disc;">
-            <li><strong>LLMs (Gemini, GPT)</strong> might focus on object parts or style transfer</li>
-            <li><strong>Musicians</strong> would attend to the instrument and how it is played</li>
-          </ul>
-          <p>
-            The intuitive process of identifying and fusing meaningful attributes—the <strong>"vibe"</strong><sup><a href="#fn1" id="ref1">1</a></sup>—reveals creative connections between distinct concepts.
-          </p>
-          <div class="footnotes" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e8e8e8;">
-            <p id="fn1" style="font-size: 0.9em; line-height: 1.6;">
-              <sup>1</sup> The term "vibe," short for "vibration," originated in 1960s jazz slang to describe the mood or feeling conveyed by music, a person, or space. <a href="#ref1">↩</a>
-            </p>
-          </div>
+  <figure class="blog-figure">
+    <div class="opening-grid">
+      <div class="opening-group">
+        <div class="opening-label">Two input images</div>
+        <div class="opening-tiles">
+          <img src="./static/images/blog/opening-input-a.jpg" alt="Input A: a man playing a violin, black-and-white photo">
+          <img src="./static/images/blog/opening-input-b.jpg" alt="Input B: a man playing a classical guitar, color photo">
+        </div>
+      </div>
+      <div class="opening-group">
+        <div class="opening-label">Current models</div>
+        <div class="opening-tiles">
+          <img class="is-right" src="./static/images/blog/opening-gpt.jpg" alt="GPT output: the guitarist redrawn in black and white">
+          <img src="./static/images/blog/opening-gemini.jpg" alt="Gemini output: the guitarist holding a guitar with a violin bow and an f-hole">
+        </div>
+      </div>
+      <div class="opening-group is-ours">
+        <div class="opening-label">Vibe Space (ours)</div>
+        <div class="opening-tiles is-single">
+          <img src="./static/images/blog/opening-ours.jpg" alt="Our output: a man plucking a small, round-bodied instrument that resembles a lute">
         </div>
       </div>
     </div>
+    <figcaption>
+      <strong>Blending a violinist and a guitarist.</strong>
+      GPT redraws the guitarist in the look of the violin photo. Gemini adds a violin bow and an f-hole to the guitar.
+      Our blend changes the instrument itself.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      Current models return one of two things. They keep one instrument and borrow the look of the other photo,
+      or they paste parts of both instruments together. Neither result is new.
+    </p>
+    <p>
+      The blend on the right is different. The musician holds a small, round-bodied instrument that is plucked like a guitar
+      but is close to a violin in size. That is roughly a lute. Neither photo contains a lute and nobody asked for one,
+      yet it is a sensible answer to the question of what lies between a violin and a guitar.
+    </p>
+    <p>
+      This page explains how to get blends like that. The argument has three steps.
+    </p>
+    <ol>
+      <li>A good blend follows the attribute that the two images share. Here it is the instrument and how it is played. We call this shared attribute the <strong>vibe</strong>.</li>
+      <li>Inside a model's feature space, the path that follows the vibe is curved. Straight shortcuts leave the set of plausible images.</li>
+      <li><strong>Vibe Space</strong> is a small set of coordinates, computed from the input images alone, in which that curved path becomes a straight line.</li>
+    </ol>
+    <p>
+      After that, the page shows what else the method can do, how we measured creativity, and where the method fails.
+    </p>
+  </div>
+</section>
+
+<!-- 2. Figure 1: two ways from A to B -->
+<section id="two-paths" class="blog-section">
+  <div class="blog-prose">
+    <h2>Two ways to get from A to B</h2>
+    <p>
+      Picture every image a model can produce laid out on a surface, with similar images close together.
+      Violinists sit in one neighborhood and guitarists in another. Blending means travelling from one neighborhood
+      to the other and stopping somewhere along the way.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <img src="./static/images/blog/creative-path.jpg" alt="A surface colored by data density, with a violinist at point A and a guitarist at point B. A gray path through the high-density region is labeled Same Old Stuff, Uncreative. A magenta path through the low-density region passes a lute and is labeled Crazy New Stuff, Surfing the Vibe. Two dashed paths end in a noise image and a garbled image.">
+    <figcaption>
+      <strong>Two ways from a violinist (A) to a guitarist (B).</strong>
+      Color shows density: how common that kind of image is in the data the model has seen. Orange is common and blue is rare.
+      The gray path stays in common territory and returns familiar results: style transfer (GPT) or composed parts (Gemini).
+      The dashed paths leave the plausible images and end in noise or in a garbled picture.
+      The magenta path crosses a region the model rarely visits and passes through a lute.
+      The figure illustrates the idea. It is not a measurement.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The gray path is the safe one. It stays where the model has seen many images, so every stop looks fine.
+      Every stop is also something we have seen before.
+    </p>
+    <p>
+      The interesting images are in the blue valley, where data is rare. The psychologist Sarnoff Mednick described creativity
+      as linking distant concepts in new and meaningful ways. In this picture, "new" is the rarely visited valley,
+      and "meaningful" is arriving at a real instrument instead of noise.
+    </p>
+    <p>
+      Rare is not the same as invalid, and the difference matters for the rest of this page.
+      A lute is rare: few photos in any dataset show one. It is still a perfectly good image.
+      Noise and garbled pictures are another matter. They are not rare images, because they are not images of anything.
+      Later on we call the places in feature space where they live <em>holes</em>.
+      The figure draws everything on one surface, so the dashed paths and the magenta path seem to enter the same blue region.
+      The difference is that the magenta path stays on the surface of plausible images, and the dashed paths fall off it.
+      Creative blending means crossing the rare region without falling into a hole.
+    </p>
+  </div>
+</section>
+
+<!-- 3. What is a vibe -->
+<section id="vibe" class="blog-section">
+  <div class="blog-prose">
+    <h2>What is a vibe? Try it yourself</h2>
+    <p>
+      Before the method, the word. For each pair below, ask yourself what the two images have in common. Then open the answer.
+    </p>
+  </div>
+
+  <div class="vibe-grid">
+    <div class="vibe-card">
+      <img src="./static/images/blog/vibe-pair-1.jpg" alt="A small rodent showing its front teeth next to a man baring his teeth">
+      <details><summary>What do they share?</summary><p class="vibe-answer">Facial expression (teeth and eyes)</p></details>
+    </div>
+    <div class="vibe-card">
+      <img src="./static/images/blog/vibe-pair-2.jpg" alt="A pink fish with pursed lips next to a woman pouting">
+      <details><summary>What do they share?</summary><p class="vibe-answer">Mouth shape</p></details>
+    </div>
+    <div class="vibe-card">
+      <img src="./static/images/blog/vibe-pair-3.jpg" alt="A pastry with a swirl of caramel on top next to a man with a swept-up quiff">
+      <details><summary>What do they share?</summary><p class="vibe-answer">Hairstyle</p></details>
+    </div>
+    <div class="vibe-card">
+      <img src="./static/images/blog/vibe-pair-4.jpg" alt="A cartoon egg-shaped character next to a bald man">
+      <details><summary>What do they share?</summary><p class="vibe-answer">Head shape</p></details>
+    </div>
+    <div class="vibe-card">
+      <img src="./static/images/blog/vibe-pair-5.jpg" alt="A football player with long dreadlocks next to a puppet with red yarn hair">
+      <details><summary>What do they share?</summary><p class="vibe-answer">Hairstyle</p></details>
+    </div>
+    <div class="vibe-card">
+      <img src="./static/images/blog/vibe-pair-6.jpg" alt="A smiling woman in a white hat next to a cat that appears to smile with closed eyes">
+      <details><summary>What do they share?</summary><p class="vibe-answer">Facial expression (smile and eyes)</p></details>
+    </div>
+  </div>
+
+  <div class="blog-prose">
+    <p>
+      The answers were written by the ten participants in our user study. Each pair has many things in common,
+      such as the framing, the lighting or the background, but those are not what makes the pair interesting.
+      People go straight to one attribute. We call that attribute the <strong>vibe</strong><sup><a href="#fn1" id="ref1">1</a></sup>.
+    </p>
+    <p>
+      For the violinist and the guitarist, the vibe is the instrument and how it is played, not the color of the photo or the background.
+      <strong>Vibe Blending</strong> is the task this page is about: generate a coherent image that merges two inputs along their vibe.
+    </p>
+    <p id="fn1" class="blog-note">
+      <sup>1</sup> The term "vibe," short for "vibration," originated in 1960s jazz slang to describe the mood or feeling
+      conveyed by music, a person, or space. <a href="#ref1">↩</a>
+    </p>
+  </div>
+</section>
+
+<!-- 4. Why current models miss it -->
+<section id="why-hard" class="blog-section">
+  <div class="blog-prose">
+    <h2>Why current models miss it</h2>
+    <p>
+      There are two separate ways to fail.
+    </p>
+
+    <h3>Failure 1: blending the wrong attribute</h3>
+    <p>
+      A method first has to work out what the vibe is. Take the first pair in the figure below, a map and a chicken.
+      What they share is their outline, not their color or texture.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <img src="./static/images/figures/blending_qualitative.png" alt="Eight input pairs with blends from our method, GPT, Gemini and CLIP Avg" loading="lazy">
+    <figcaption>
+      <strong>Eight image pairs, four methods.</strong>
+      Our column fuses the shared attribute, such as the outline for the map and the chicken.
+      GPT and Gemini often transfer style or combine parts of the two images.
+      CLIP Avg averages the CLIP embeddings of the two inputs and renders the result with the same image generator that we use.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      Large multimodal models have seen an enormous number of images, but they are weak at deciding which attribute matters
+      for a particular pair. They tend to fall back on style transfer or on assembling parts.
+    </p>
+
+    <h3>Failure 2: no path between the two images</h3>
+    <p>
+      Suppose a method does aim at the right attribute. It still has to produce the images in between.
+      In the next example the shared attribute is the hairstyle.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/blog/path-comparison.jpg" alt="Blends between a man and a chocolate-topped banana from four methods: ours, DiffMorpher, Yu et al. and AID" loading="lazy">
+    <figcaption>
+      <strong>From a man to a chocolate-topped banana, which share a hairstyle.</strong>
+      DiffMorpher and Yu et al. are diffusion-based morphing methods. Their in-between frames are blurry and unrealistic.
+      AID produces sharp images but loses the hairstyle. Our blends stay sharp and keep the hair as the common thread.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      Why are the in-between frames so bad? A feature space such as CLIP's has many dimensions, and most of it does not correspond
+      to any plausible image. We call these regions <strong>holes</strong>. Decode a point inside a hole and the result is a
+      distorted, implausible or low-quality image.
+    </p>
+    <p>
+      Our hypothesis is that holes come from a mismatch of dimensions. Real images occupy a thin, curved, low-dimensional set
+      inside the much larger feature space. This set is called the data manifold. A straight line between two distant points
+      on a curved set runs mostly outside the set.
+    </p>
+    <p>
+      So both failures ask for the same thing: a path that stays on the manifold and moves along the shared attribute.
+    </p>
+  </div>
+</section>
+
+<!-- 5. The idea on a 2D example -->
+<section id="method" class="blog-section">
+  <div class="blog-prose">
+    <h2>The idea: change coordinates so the curved path becomes a straight line</h2>
+    <p>
+      We start with a toy example in which everything can be drawn.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-narrow">
+    <img src="./static/images/input_points.png" alt="A curved band of gray points in two dimensions, with a red square A on one arm and a blue square B on another" loading="lazy">
+    <figcaption>
+      <strong>A toy data manifold.</strong>
+      The gray points form a curved band, and A and B both lie on it.
+      The straight line from A to B crosses the empty gap between the arms of the band. The gap is this example's hole.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The path we want follows the band. Three steps find it.
+    </p>
+    <ol>
+      <li>
+        <strong>Connect neighbors.</strong>
+        Link each point to the points near it, with stronger links for closer points. The result is a graph.
+        Two points on opposite sides of the gap are close on the page but far apart in the graph,
+        because the links only lead from one to the other around the band.
+      </li>
+      <li>
+        <strong>Read new coordinates off the graph.</strong>
+        From the graph we compute a handful of smooth functions over the points and use their values as new coordinates.
+        These functions are eigenvectors of the graph Laplacian, written \(\psi_2, \psi_3, \dots\), and the construction is a
+        classical one called a diffusion map. In the new coordinates the band is unrolled, and distance means distance along the band.
+      </li>
+      <li>
+        <strong>Draw a straight line, then map it back.</strong>
+        In the unrolled coordinates, the straight line from A to B stays on the data.
+        Mapping each point of that line back to the original space gives a curved path that follows the band.
+      </li>
+    </ol>
+  </div>
+
+  <figure class="blog-figure is-narrow">
+    <video controls autoplay loop muted playsinline>
+      <source src="./static/videos/diffusion_map_transform.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <figcaption>
+      <strong>Unrolling the band.</strong>
+      The same points move between their original positions and their new coordinates.
+      In the new coordinates the band becomes a thin curve, and the stretch from A to B is nearly straight.
+    </figcaption>
+  </figure>
+
+  <figure class="blog-figure">
+    <video controls autoplay loop muted playsinline>
+      <source src="./static/videos/methods1.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <figcaption>
+      <strong>The three steps on the toy example.</strong>
+      (a) Build the neighbor graph \(\mathbf{W}\). (b) Compute the new coordinates \(\mathbf{\Psi}(\mathbf{x})\); red and blue show the value of each coordinate.
+      (c) Interpolate in the new coordinates and map back to get the path \(\gamma(\alpha)\).
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      A note on the name. A diffusion map has nothing to do with the diffusion models that generate images.
+      It is a classical manifold-learning method, named after a random walk that diffuses over the graph.
+    </p>
+    <p>
+      For readers who want the two formulas: step 3 first interpolates between the coordinates of A and B,
+      $$ \mathbf{\Psi}_t(\mathbf{x}_\alpha) = (1-\alpha)\,\mathbf{\Psi}_t(\mathbf{x}_A) + \alpha\,\mathbf{\Psi}_t(\mathbf{x}_B), \qquad \alpha \in [0, 1], $$
+      and then looks for the point in the original space whose coordinates match the interpolated ones:
+      $$ \gamma(\alpha) = \arg\min_{\mathbf{x^*}} \big\| \mathbf{\Psi}_t(\mathbf{x^*}) - \mathbf{\Psi}_t(\mathbf{x}_\alpha) \big\|_2^2 . $$
+      Here \(\mathbf{\Psi}_t\) is the diffusion map, and \(t\) is the number of random-walk steps.
+      We call the second formula the <strong>inverse mapping</strong>.
+    </p>
+
+    <details class="blog-details">
+      <summary>How is a point mapped back in the toy example?</summary>
+      <p>
+        For each \(\alpha\) we search the plane for the point whose new coordinates are closest to the interpolated ones.
+        The heat map below shows that mismatch for one value of \(\alpha\): yellow is a close match, purple is a poor one.
+        The best point sits in the yellow valley, and as \(\alpha\) goes from 0 to 1 it travels along the band.
+      </p>
+      <div class="blog-figure-row">
+        <figure class="blog-figure">
+          <video controls autoplay loop muted playsinline>
+            <source src="./static/videos/cost_map_alpha_animation.mp4" type="video/mp4">
+          </video>
+          <figcaption>The best match (green star) for each \(\alpha\), moving from A to B.</figcaption>
+        </figure>
+        <figure class="blog-figure">
+          <img src="./static/images/path_finding_illustration_alpha_0.50.png" alt="Gradient descent steps from an initial point to the optimal point on the cost map for alpha equal to 0.5" loading="lazy">
+          <figcaption>For \(\alpha = 0.5\): gradient descent (red) from a starting point to the best match.</figcaption>
+        </figure>
+      </div>
+      <p>
+        In two dimensions we can find the best point by gradient descent, because the gradient
+        \(\nabla_{\mathbf{x}^*}\mathbf{\Psi}_t(\mathbf{x}^*)\) can be computed directly.
+        For real images this is too slow, which is why the next section trains a small network to do the job.
+      </p>
+    </details>
+
+    <details class="blog-details">
+      <summary>Why not use a shortest path on the graph?</summary>
+      <p>
+        A shortest-path algorithm such as Dijkstra's walks along the links of the graph. It depends on each individual link,
+        so one noisy link or one outlier that bridges the gap creates a shortcut, and the path takes it.
+        The diffusion map uses the structure of the whole graph through its eigenvectors, which filters out this kind of local noise.
+      </p>
+      <figure class="blog-figure is-narrow">
+        <video controls autoplay loop muted playsinline>
+          <source src="./static/videos/djistra_vs_ncut.mp4" type="video/mp4">
+        </video>
+        <figcaption>The Dijkstra path (orange, dashed) cuts across the gap. The path from the diffusion map (green) follows the band.</figcaption>
+      </figure>
+    </details>
+  </div>
+</section>
+
+<!-- 6. Real images -->
+<section id="real-images" class="blog-section">
+  <div class="blog-prose">
+    <h2>From the toy example to real images</h2>
+    <p>
+      The recipe stays the same. Four things change when the points are no longer dots on a page.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <img src="./static/images/methods2.png" alt="The same pipeline on real images: DINO features of the two inputs, an encoder MLP, Vibe Space coordinates shown as heat maps over both images, a decoder MLP, and the resulting path with generated blends" loading="lazy">
+    <figcaption>
+      <strong>The same three steps on two photos.</strong>
+      (d) The points are now patch features of the two input images.
+      (e) The first coordinates, \(\psi_2\) to \(\psi_4\), shown as heat maps over both photos. \(\psi_2\) lights up the instrument in each.
+      (f) A straight line in Vibe Space is mapped back to a curved path, and each point on that path is rendered as an image.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3>The points are image patches</h3>
+    <p>
+      Each input image is cut into patches, and each patch is described by a DINO feature vector.
+      The patches of the input images, taken together, play the role of the gray points.
+      Only the two to four input images go into the graph, not a training set.
+      This is deliberate. With nothing else in the graph, the leading coordinates capture what stands out across this particular set of images,
+      which is the vibe. No labels or text prompts are involved.
+    </p>
+
+    <h3>Two small networks replace the slow step</h3>
+    <p>
+      Solving the inverse mapping by gradient descent is too slow for images. Instead we train two small MLPs on the spot.
+      An <strong>encoder</strong> maps DINO features into a space of about six dimensions whose geometry matches the diffusion-map coordinates.
+      A <strong>decoder</strong> maps a point of that space to CLIP features. Training takes under 30 seconds for a pair of images.
+      The six-dimensional space is the <strong>Vibe Space</strong>. It is built so that a straight line in it
+      corresponds to a path along the manifold in CLIP space.
+    </p>
+
+    <h3>Regions are matched before they are blended</h3>
+    <p>
+      The violin in one photo should morph into the guitar in the other, not into the wall behind it.
+      The two images are not aligned pixel by pixel, so we first group the patches of each image into segments (with k-way Ncut),
+      and then match segments across the two images (with the Hungarian algorithm).
+    </p>
+  </div>
+
+  <figure class="blog-figure is-narrow">
+    <img src="./static/images/figures_appendix/correspondance_example.png" alt="Four image pairs with their segmentations and an arrow connecting one matched segment in each pair" loading="lazy">
+    <figcaption>
+      <strong>Matching regions.</strong>
+      Each image is split into segments (colors). The arrow in each row marks one matched pair of segments,
+      for example the mouth of the fish and the mouth of the man.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3>A frozen image generator renders the result</h3>
+    <p>
+      The decoder outputs CLIP features, not pixels. To get an image we pass those features to IP-Adapter,
+      a Stable Diffusion model conditioned on CLIP image features. We use it as it is, without fine-tuning.
+    </p>
+
+    <p>
+      Put together, this is the one-sentence summary from our paper:
+      Vibe Space is a hierarchical graph manifold that learns low-dimensional geodesics in feature spaces like CLIP,
+      enabling smooth and semantically consistent transitions between concepts.
+      Each term now has a meaning. The <em>graph</em> is the neighbor graph over patches. <em>Geodesics</em> are paths that follow the manifold.
+      <em>Low-dimensional</em> refers to the six-dimensional space. <em>Hierarchical</em> is explained in the first folded note below.
+    </p>
+
+    <details class="blog-details">
+      <summary>How many coordinates should we keep? The multi-scale answer</summary>
+      <p>
+        The coordinates \(\psi_2, \psi_3, \dots\) come ordered from coarse to fine. The first few describe the overall layout of the data,
+        and later ones describe local detail. Reading them is like reading a clock: the hour hand says roughly where you are,
+        and the minute and second hands refine it.
+      </p>
+      <figure class="blog-figure is-text-width">
+        <img src="./static/images/blog/clock-coarse-to-fine.jpg" alt="A clock, followed by three clock faces showing only the hour hand, only the minute hand and only the second hand, labeled coarse to fine-grained" loading="lazy">
+      </figure>
+      <p>
+        How many coordinates should the path use? Keeping a fixed number selects one scale and discards the rest,
+        and the path then follows too few attributes or too many. In the toy example below, both choices make the path jump.
+      </p>
+      <figure class="blog-figure">
+        <img src="./static/images/figures/claim3.png" alt="Paths on the toy example using coarse coordinates only, fine coordinates only, and the multi-scale flag space" loading="lazy">
+        <figcaption>
+          With only coarse coordinates (\(\psi_2\) to \(\psi_4\)) or only a larger fine-grained set (\(\psi_2\) to \(\psi_9\)), the recovered path jumps.
+          Using all scales together gives a path with fewer jumps.
+        </figcaption>
+      </figure>
+      <p>
+        Instead of choosing one number, we use a nested family: the first \(m_1\) coordinates, the first \(m_2\), and so on,
+        \(\mathbf{\Psi}^{1:m_1} \subset \mathbf{\Psi}^{1:m_2} \subset \dots \subset \mathbf{\Psi}^{1:m_M}\).
+        This family is called a <strong>flag space</strong>. The path is asked to be right at every scale at once:
+        $$ \gamma(\alpha) = \arg\min_{\mathbf{x^*}} \frac{1}{|\mathcal{M}|} \sum_{m_k \in \mathcal{M}} \big\| \mathbf{\Psi}_t^{1:m_k}(\mathbf{x^*}) - \mathbf{\Psi}_t^{1:m_k}(\mathbf{x}_\alpha) \big\|_2^2 . $$
+      </p>
+    </details>
+
+    <details class="blog-details">
+      <summary>Why build the space from only a few images?</summary>
+      <p>
+        A space computed from a whole training set encodes every relationship in that data at once.
+        Between two given images it offers many possible paths, and nothing says which attributes matter for this pair
+        (an example of this approach is
+        <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Yu_Probability_Density_Geodesics_in_Image_Diffusion_Latent_Space_CVPR_2025_paper.pdf" target="_blank">Yu et al.</a>).
+        A space computed from the two to four input images is a small world. Its leading coordinates are the attributes
+        that dominate these particular images.
+      </p>
+      <figure class="blog-figure is-narrow">
+        <img src="./static/images/local_vs_global.png" alt="Left: a single clear path between A and B in a local space built from few examples. Right: several competing paths through a dense global space built from all data." loading="lazy">
+        <figcaption>
+          Left: a local space built from a few examples gives one focused path.
+          Right: a global space built from all data gives many paths, and the relationship specific to this pair is hidden.
+        </figcaption>
+      </figure>
+    </details>
+
+    <details class="blog-details">
+      <summary>How are the two networks trained?</summary>
+      <p>
+        The encoder is trained so that inner products between encoded patches match a kernel computed from the multi-scale
+        diffusion-map coordinates. In symbols, the Gram matrix \(\mathbf{z}\mathbf{z}^\top\) is matched to the flag-space kernel.
+        The decoder is trained to reconstruct the CLIP feature of each patch from its Vibe Space code.
+        A regularization term on random samples helps the networks behave away from the observed points.
+      </p>
+      <p>
+        Blending then runs in four steps: train the Vibe Space, match regions between the two images,
+        interpolate along a straight line in Vibe Space, and decode the line and generate images.
+      </p>
+    </details>
+  </div>
+</section>
+
+<!-- 7. Capabilities -->
+<section id="capabilities" class="blog-section">
+  <div class="blog-prose">
+    <h2>What it can do</h2>
+    <p>
+      Each clip below shows two inputs on top and their blend underneath, moving back and forth between the two.
+    </p>
   </div>
 </section>
 
 <section id="blending-results" class="hero is-light is-small">
   <div class="hero-body">
     <div class="container">
-      <h2 class="title is-3 has-text-centered" style="margin-bottom: 2rem;">Vibe Blending Results</h2>
-      <div class="content has-text-centered" style="margin-top: 2rem; padding: 0 2rem;">
-        <p>
-            <strong>Vibe Blending</strong> creates coherent hybrids that merge the relevant shared attributes between images. 
-        </p>
-      </div>
       <div id="video-carousel" class="carousel results-carousel">
         <div class="item item-video1">
           <video controls autoplay muted loop playsinline style="width: 100%; border-radius: 10px;">
@@ -258,47 +714,115 @@
           </video>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<section id="baseline-comparison" class="section">
-  <div class="container is-max-desktop">
-    <!-- Vibe Blending Results -->
-    <div class="columns is-centered">
-      <div class="column is-full-width">
-        <h2 class="title is-3">Vibe Blending Baseline Comparison</h2>
-        <div class="content has-text-justified" style="margin-top: 2rem; padding: 0 2rem;">
-          <p style="margin-bottom: 1rem;">
-            Our method identifies and blends the relevant visual attributes—the <strong>"vibe"</strong>—that connect distinct concepts.
-          </p>
-          <p style="margin-bottom: 0.5rem;"><strong>Example:</strong> When blending a map and a chicken:</p>
-          <ul style="margin-left: 2rem; margin-bottom: 1rem; list-style-type: disc;">
-            <li><strong>Our method</strong> recognizes that the shared "vibe" is <strong>shape</strong> (not color or texture)</li>
-            <li><strong>Baselines</strong> (CLIP Avg, Gemini, GPT) often fail to identify key attributes or fuse them effectively</li>
-          </ul>
-        </div>
-        <img src="./static/images/figures/blending_qualitative.png" alt="Blending qualitative results" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-      </div>
-    </div>
+<section class="blog-section" style="padding-top: 2rem;">
+  <div class="blog-prose">
+    <p>
+      Once the vibe between two images is known, it can be reused and controlled in several ways.
+    </p>
 
-    <!-- Comparison with Baselines -->
-    <section class="hero is-light is-small">
-      <div class="hero-body">
-        <div class="container">
-          <div class="columns is-centered">
-            <div class="column is-four-fifths">
-              <h3 class="title is-4">More Baseline Results</h3>
-              <ul style="margin-left: 2rem; margin-bottom: 1rem; list-style-type: disc;">
-                <li><strong>AID</strong> fails to identify key attributes or fuse them effectively</li>
-                <li><strong>DiffMorpher</strong> fails to produce coherent blends, producing blurry images</li>
-              </ul>
-              <!-- <p>
-                Our method generates coherent blends that focus on the most relevant attributes shared by the input images.
-              </p> -->
-            </div>
-          </div>
+    <h3>Vibe Analogy: apply the same change to a new image</h3>
+    <p>
+      The step from A to B in Vibe Space can be added to a third image A&prime;. The result B&prime; is to A&prime; what B is to A.
+      Below, the change that turns one face into a playing card is applied to another face.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <img src="./static/images/figures/figure3.jpg" alt="Vibe Blending from a woman's face to a queen playing card, and Vibe Analogy applying the same change to a man's face" loading="lazy">
+    <figcaption>
+      <strong>From blending to analogy.</strong>
+      Top row: the blend from input A to input B. Bottom row: the same change applied to a new input A&prime;, which produces B&prime;.
+    </figcaption>
+  </figure>
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures/more_analogies.png" alt="More Vibe Analogy examples" loading="lazy">
+    <figcaption><strong>More analogies.</strong></figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3>Negative vibe: choose what not to blend</h3>
+    <p>
+      A blending pair usually differs in more than one way. A second, negative pair can mark the difference we do not want.
+      Below, the blending pair differs in rotation and in style. The negative pair differs in style only.
+      Subtracting the negative vibe leaves a blend in which only the rotation changes.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures/neg_vibe.png" alt="Negative vibe control with teddy bears: the blending pair changes rotation and style, the negative pair marks style, and the result changes rotation only" loading="lazy">
+    <figcaption>
+      <strong>Negative vibe control.</strong>
+      Without the negative pair, the blend transfers both rotation and style. With it, only the rotation is blended.
+    </figcaption>
+  </figure>
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures/neg_vibes_extended.png" alt="More negative vibe examples" loading="lazy">
+    <figcaption><strong>More negative vibe examples.</strong></figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3>Extrapolation: keep going past B</h3>
+    <p>
+      The path does not have to stop at the second image. Continuing along the same line, with \(\alpha\) greater than 1,
+      pushes the shared attribute further.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-narrow">
+    <img src="./static/images/figures/extrapolate.png" alt="Interpolation for alpha from 0.2 to 0.8 and extrapolation for alpha from 1.0 to 2.0, for a dog and a fish and for two cars" loading="lazy">
+    <figcaption>
+      <strong>Interpolation and extrapolation.</strong>
+      Green: \(\alpha\) from 0.2 to 0.8, between the inputs. Blue: \(\alpha\) from 1.0 to 2.0, beyond input B.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3>Extra images: sharpen the vibe</h3>
+    <p>
+      Two images are enough to find the dominant shared attributes. Adding a few related images strengthens the attributes we care about
+      and suppresses accidental ones. Below, the extra images help the blend between a stone pyramid and a glass building
+      pass through a glass pyramid.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures_appendix/interpolation_extra_images.png" alt="Blends between a step pyramid and a modern glass building, without and with three extra images of glass pyramids" loading="lazy">
+    <figcaption>
+      <strong>Training with extra images.</strong>
+      Top: the two inputs and three extra images. Middle: the blend from the two inputs alone. Bottom: the blend when the extra images are added.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3>More than two images</h3>
+    <p>
+      The same space can hold several images at once. Any mix of them is a point in Vibe Space.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures/dog_ram_horse.png" alt="A triangle of blends among three animal photos" loading="lazy">
+    <figcaption>
+      <strong>Blending three images.</strong>
+      The three inputs are at the corners. Each image inside the triangle is a weighted mix of the three.
+    </figcaption>
+  </figure>
+</section>
+
+<section id="baseline-comparison" class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <div class="blog-prose" style="margin-bottom: 1.5rem;">
+        <h3 style="margin-top: 0;">More side-by-side comparisons</h3>
+        <p>
+          Each slide compares our blends with other methods on one image pair. AID often misses the key attribute or fails to fuse it.
+          DiffMorpher often produces blurry frames.
+        </p>
+      </div>
           <div id="baseline-carousel" class="carousel results-carousel">
             <div class="item item-baseline1">
               <img id="baseline1" src="./static/images/figures_appendix/001-015_no_difficulty.png" loading="lazy">
@@ -352,382 +876,290 @@
               <img id="baseline17" src="./static/images/figures_appendix/05989_Medium.png" loading="lazy">
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-  </div>
-</section>
-
-<section id="method" class="section">
-  <div class="container is-max-desktop">
-    <!-- 2. Methods for Vibe Space -->
-    <div class="columns is-centered">
-      <div class="column is-full-width">
-        <h2 class="title is-2">Vibe Space Method</h2>
-
-        <div class="content has-text-justified">
-          <!-- Subsection 1 -->
-          <div class="box" style="margin-top: 1rem; margin-bottom: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-            <div class="content has-text-justified">
-              <h3 class="title is-4">Intuition</h3>
-              <video controls autoplay loop muted style="width: 70%; margin: 1rem 0; border-radius: 10px;">
-                <source src="./static/videos/diffusion_map_transform.mp4" type="video/mp4">
-                Your browser does not support the video tag.
-              </video>
-              <p>
-                We illustrate our method using a 2D latent space example.
-                Our approach <strong>curves around the non-linear manifold</strong>.
-              </p>
-              
-              <div class="columns is-vcentered is-centered">
-                <div class="column has-text-centered">
-                  <img src="./static/images/input_points.png" alt="Latent Space Holes" style="border-radius: 10px; max-height: 250px;">
-                  <p class="is-size-7"><strong>(1) Example Data Manifold</strong></p>
-                </div>
-                <div class="column has-text-centered">
-                  <video poster="" id="cost_map" autoplay controls muted loop playsinline style="width: 100%; border-radius: 10px; max-height: 250px;">
-                    <source src="./static/videos/cost_map_alpha_animation.mp4" type="video/mp4">
-                  </video>
-                  <p class="is-size-7"><strong>(2) Path Finding Process</strong></p>
-                </div>
-                <div class="column has-text-centered">
-                  <img src="./static/images/path_finding_illustration_alpha_0.50.png" alt="Path Finding Illustration" style="width: 100%; border-radius: 10px; max-height: 250px;">
-                  <p class="is-size-7"><strong>(3) How Gradient of Ncut Vectors Guides Path Finding</strong></p>
-                </div>
-              </div>
-
-              <p>
-                We construct a <strong>graph diffusion space</strong> that captures the manifold's intrinsic geometry. Path finding proceeds in two steps: (1) linearly interpolate Ncut vectors \(\mathbf{\Psi}_t(\mathbf{x}_\alpha) = (1-\alpha)\mathbf{\Psi}_t(\mathbf{x}_A) + \alpha\mathbf{\Psi}_t(\mathbf{x}_B)\), then (2) use <strong>inverse mapping</strong> to recover the corresponding point in the original space:
-                $$ \gamma(\alpha) = \arg\min_{\mathbf{x^*}} \big\| \mathbf{\Psi}_t(\mathbf{x^*}) - \mathbf{\Psi}_t(\mathbf{x}_\alpha) \big\|_2^2 $$
-              </p>
-              <p>
-                <strong>Ncut vectors</strong> (eigenvectors \(\mathbf{\Psi}\)) are computed before encoder training. In this 2D example, step (2) uses <strong>gradient descent</strong> (visualized in (3)) because the <strong>gradient</strong> \(\nabla_{\mathbf{x}^*}\mathbf{\Psi}_t(\mathbf{x}^*)\) is directly computable. For real images, we instead use the learned <strong>Vibe Space</strong> encoder-decoder to obtain the optimal point.
-              </p>
-            </div>
-          </div>
-
-          <!-- Subsection 2 -->
-          <div class="box" style="margin-top: 1rem; margin-bottom: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-            <div class="content has-text-justified">
-              <h3 class="title is-4">Overview</h3>
-              
-              <video controls autoplay loop muted style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-                <source src="./static/videos/methods1.mp4" type="video/mp4">
-                Your browser does not support the video tag.
-              </video>
-              
-              <p style="margin-bottom: 0.5rem;"><strong>Forward Mapping:</strong></p>
-              <ul style="margin-left: 2rem; margin-bottom: 1rem; list-style-type: disc;">
-                <li><strong>(a.)</strong> Compute affinity graph <strong>W</strong> and graph Laplacian <strong>L</strong></li>
-                <li><strong>(b.)</strong> Compute Ncut eigenvectors <strong>Ψ(x)</strong> of <strong>L</strong> as manifold coordinates</li>
-              </ul>
-              
-              <p style="margin-bottom: 0.5rem;"><strong>Inverse Mapping:</strong></p>
-              <ul style="margin-left: 2rem; margin-bottom: 1.5rem; list-style-type: disc;">
-                <li><strong>(c.)</strong> Interpolate in manifold space and invert to recover the path in feature space</li>
-              </ul>
-              
-              <img src="./static/images/methods2.png" alt="Vibe Space Method" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-              
-              <p style="margin-top: 1.5rem; margin-bottom: 0.5rem;"><strong>Application to Real Images:</strong></p>
-              <ul style="margin-left: 2rem; margin-bottom: 1rem; list-style-type: disc;">
-                <li><strong>(d.)</strong> Extract DINO patch tokens as graph nodes, compute affinity <strong>W</strong></li>
-                <li><strong>(e.)</strong> Top <em>m</em> eigenvectors yield co-salient segments and manifold coordinates</li>
-                <li><strong>(f.)</strong> Apply inverse mapping to CLIP space, generate images via Stable Diffusion IP-Adapter</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- Subsection 3 -->
-          <div class="box" style="margin-top: 1rem; margin-bottom: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-            <div class="content has-text-justified">
-              <h3 class="title is-4">Why Flag Space Multi-Scale Loss</h3>
-              <p>
-                Graph Laplacian eigenvectors capture geometry at different scales: leading eigenvectors describe global structure, while higher-order eigenvectors encode local variations. Truncating to a fixed number \(m\) of eigenvectors selects one scale, leading to paths that focus on too many or too few attributes.
-              </p>
-              <p>
-                We use a <strong>flag space</strong>, a hierarchy of nested embeddings \(\mathbf{\Psi}^{1:m_1} \subset \mathbf{\Psi}^{1:m_2} \dots \subset \mathbf{\Psi}^{1:m_M}\), to encapsulate both coarse and fine manifold structures. The multi-scale path is recovered by minimizing the average reconstruction error across scales:
-                $$ \gamma(\alpha) = \arg\min_{\mathbf{x^*}} \frac{1}{|\mathcal{M}|} \sum_{m_k \in \mathcal{M}} \big\| \mathbf{\Psi}_t^{1:m_k}(\mathbf{x^*}) - \mathbf{\Psi}_t^{1:m_k}(\mathbf{x}_\alpha) \big\|_2^2 $$
-                This enforces consistency across global and local geometry when finding paths between points.
-              </p>
-            </div>
-          </div>
-
-          <!-- Subsection 4 -->
-          <div class="box" style="margin-top: 1rem; margin-bottom: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-            <div class="content has-text-justified">
-              <h3 class="title is-4">Why Path Finding by Graph Diffusion</h3>
-              <p>
-                Unlike discrete shortest path algorithms like Dijkstra's algorithm, which operate on a fixed graph and find paths through existing nodes, our approach using graph diffusion is robust to leaks and outliers in the data manifold.
-              </p>
-              <p>
-                Dijkstra's algorithm fails when data contains noise and leaks because it relies on direct graph connectivity. A single noisy edge or outlier can create spurious shortcuts that lead the algorithm astray. In contrast, graph diffusion captures the global structure of the manifold through spectral decomposition, effectively filtering out local noise and outliers.
-              </p>
-              
-              <div style="display: flex; justify-content: center;">
-                <video controls autoplay loop muted style="width: 40%; margin: 1rem 0; border-radius: 10px;">
-                  <source src="./static/videos/djistra_vs_ncut.mp4" type="video/mp4">
-                  Your browser does not support the video tag.
-                </video>
-              </div>
-            </div>
-          </div>
-
-          <!-- Subsection 5 -->
-          <div class="box" style="margin-top: 1rem; margin-bottom: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-            <div class="content has-text-justified">
-              <h3 class="title is-4">How Vibe Space is Trained to Approximate Inverse Mapping</h3>
-              <p>
-                For real images, gradient descent on the full graph is computationally expensive. Instead, we train two lightweight MLP networks to approximate the forward and inverse mappings:
-              </p>
-              <ul style="margin-left: 2rem; margin-bottom: 1rem; list-style-type: disc;">
-                <li><strong>Encoder:</strong> Maps input features \(\mathbf{x}\) to diffusion coordinates \(\mathbf{\Psi}_t(\mathbf{x})\), simulating the forward mapping</li>
-                <li><strong>Decoder:</strong> Maps diffusion coordinates back to feature space, approximating the inverse mapping</li>
-              </ul>
-              <p>
-                Training takes under 30 seconds and ensures that Euclidean distances and linear paths in Vibe Space correspond to geodesic distances and semantic paths on the underlying manifold. This enables efficient path finding without gradient descent at inference time.
-              </p>
-            </div>
-          </div>
-
-          <!-- Subsection 6 -->
-          <div class="box" style="margin-top: 1rem; margin-bottom: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-            <div class="content has-text-justified">
-              <h3 class="title is-4">Why Computing Latent Space from Few Examples Enables Vibe Identification</h3>
-              <p>
-                We compute the latent space from <strong>only 2-4 image examples</strong> rather than the entire training dataset. This context-specific manifold captures the dominant shared attributes—the "vibe"—between the specific images being blended.
-              </p>
-              <p>
-                <strong>Our approach:</strong> By constructing the graph Laplacian from only the input images, the leading eigenvectors naturally capture the most relevant attributes for that specific pair.
-              </p>
-              <p>
-                <strong>Alternative approaches (e.g., <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Yu_Probability_Density_Geodesics_in_Image_Diffusion_Latent_Space_CVPR_2025_paper.pdf" target="_blank">Yu et al.</a>):</strong> Methods that compute the latent space from the entire training dataset create a global manifold encoding all possible relationships. This global perspective cannot identify which attributes are most relevant for blending a specific pair, as it mixes irrelevant relationships from the full dataset.
-              </p>
-              
-              <div style="display: flex; justify-content: center; margin: 1.5rem 0;">
-                <div style="text-align: center;">
-                  <img src="./static/images/local_vs_global.png" alt="Local Vibe Space vs Global Latent Space Comparison" style="width: 40%; border-radius: 10px;">
-                  <p class="is-size-7" style="margin-top: 0.5rem;"><strong>Left:</strong> Local Vibe Space (Few Examples) — focused path capturing dominant attributes<br><strong>Right:</strong> Global Latent Space (All Data) — dense manifold with multiple paths obscuring specific relationships</p>
-                </div>
-              </div>
-              
-            </div>
-          </div>
-        </div>
-
-      </div>
     </div>
   </div>
 </section>
 
-<section id="capabilities" class="section">
-  <div class="container is-max-desktop">
-    <!-- 3. More Results -->
-    <div class="columns is-centered">
-      <div class="column is-full-width">
-        <h2 class="title is-2">Vibe Space Capabilities</h2>
-        
-        <div class="content has-text-justified" style="margin-top: 1rem; margin-bottom: 2rem;">
-          <p>
-            Vibe Space enables a range of creative applications beyond simple interpolation. Below we demonstrate key capabilities 
-            that showcase the flexibility and power of discovering semantic manifolds between visual concepts.
-          </p>
-        </div>
+<!-- 8. Evaluation -->
+<section id="evaluation" class="blog-section">
+  <div class="blog-prose">
+    <h2>How do we know a blend is creative?</h2>
+    <p>
+      "Creative" is hard to measure. We approached it in four ways, and each one taught us something different.
+    </p>
 
-        <!-- Vibe Analogy -->
-        <div class="box" style="margin-top: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          <div class="content has-text-justified">
-            <h3 class="title is-4">Vibe Analogy</h3>
-            <p>
-              With the discovered vibe, we can extrapolate to nontrivial but related concepts, enabling creative analogies that go beyond 
-              simple interpolation. For example, we can morph Leonardo DiCaprio's face into a playing card.
-            </p>
-            <img src="./static/images/figures/figure3.jpg" alt="Vibe Analogy examples" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-            <img src="./static/images/figures/more_analogies.png" alt="Vibe Analogy examples" style="width: 80%; margin: 1rem auto; border-radius: 10px; display: block;">
-          </div>
-        </div>
+    <h3>1. Ask people which pairs are worth blending</h3>
+    <p>
+      We took 44 image pairs from the Totally Looks Like dataset. Ten raters compared pairs on two axes.
+      <strong>Creative Potential</strong> is how interesting a blend of the pair could be.
+      <strong>Blend Difficulty</strong> is how hard it would be to make a coherent blend.
+    </p>
+  </div>
 
-        <!-- Negative Vibe -->
-        <div class="box" style="margin-top: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          <div class="content has-text-justified">
-            <h3 class="title is-4">Negative Vibe Control</h3>
-            <p>
-              Vibe attributes are implicitly extracted by Vibe Space. The blending pair defines desired vibes, while negative pairs define 
-              vibes to suppress. By subtracting the negative vibe, we can control which attributes are blended.
-            </p>
-            <img src="./static/images/figures/neg_vibe.png" alt="Negative vibe control" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-            <p>
-              The blending pair defines desired vibes (rotation + style). The negative pair defines vibes to suppress (style). 
-              Blending without negative examples transfers both attributes. Subtracting the negative vibe, only rotation is blended.
-            </p>
-            <img src="./static/images/figures/neg_vibes_extended.png" alt="Negative vibe control" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-          </div>
-        </div>
+  <figure class="blog-figure">
+    <img src="./static/images/figures/human_creativity.png" alt="A grid of image pairs arranged by Blend Difficulty on the horizontal axis and Creative Potential on the vertical axis, with the number of pairs in each cell" loading="lazy">
+    <figcaption>
+      <strong>Image pairs by Blend Difficulty and Creative Potential.</strong>
+      The number in each cell is how many pairs fall there. Pairs that are harder to blend tend to have higher creative potential.
+      Right: before judging blends, raters first name the main attribute that the two images share.
+    </figcaption>
+  </figure>
 
-        <!-- Extrapolation -->
-        <div class="box" style="margin-top: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          <div class="content has-text-justified">
-            <h3 class="title is-4">Extrapolation</h3>
-            <p>
-              Vibe Space can extrapolate beyond the input images to generate related concepts. By extending the vibe path, 
-              we can create novel visual concepts that maintain semantic coherence.
-            </p>
-            <img src="./static/images/figures/extrapolate.png" alt="Extrapolation examples" style="width: 80%; margin: 1rem auto; border-radius: 10px; display: block;">
-          </div>
-        </div>
+  <div class="blog-prose">
+    <h3>2. Ask people which blend they prefer</h3>
+    <p>
+      For each pair, raters first named the shared attribute, then ranked the blends from four methods by how well each blend merges that attribute.
+      The table shows how often each method was the raters' consensus first choice.
+    </p>
+  </div>
 
-        <!-- Training with Extra Images -->
-        <div class="box" style="margin-top: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          <div class="content has-text-justified">
-            <h3 class="title is-4">Training with Extra Images</h3>
-            <p>
-              Although two images suffice to train the Vibe Space and identify the dominant attributes, adding related exemplars can enhance 
-              the dominant attributes and suppress spurious ones. This allows for more robust blending when dealing with complex scenes or 
-              when certain attributes need to be emphasized.
-            </p>
-            <img src="./static/images/figures_appendix/interpolation_extra_images.png" alt="Training with extra images" style="width: 80%; margin: 1rem auto; border-radius: 10px; display: block;">
-            <p>
-              In this example, adding extra images helps the model to learn the dominant attributes (glass texture vs sand texture) and suppress spurious ones (triangle vs round shape). So that the blend can create a pyramid with glass texture.
-            </p>
-          </div>
-        </div>
+  <div class="blog-table-wrap">
+    <table class="table is-striped">
+      <thead>
+        <tr>
+          <th rowspan="2">Method</th>
+          <th colspan="3" style="text-align: center;">Totally Looks Like, by Blend Difficulty</th>
+          <th rowspan="2">Architecture</th>
+        </tr>
+        <tr>
+          <th>High</th>
+          <th>Medium</th>
+          <th>Low</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Vibe Space (ours)</strong></td><td><strong>60.0%</strong></td><td><strong>50.0%</strong></td><td>26.7%</td><td><strong>42.0%</strong></td></tr>
+        <tr><td>GPT</td><td>20.0%</td><td>21.4%</td><td><strong>40.0%</strong></td><td>14.0%</td></tr>
+        <tr><td>CLIP Avg</td><td>13.3%</td><td>21.4%</td><td>26.7%</td><td>39.0%</td></tr>
+        <tr><td>Gemini</td><td>6.67%</td><td>7.14%</td><td>6.67%</td><td>5.00%</td></tr>
+      </tbody>
+      <caption>
+        <strong>Human preference.</strong>
+        Totally Looks Like: 44 pairs, six raters; the High, Medium and Low groups hold 15, 14 and 15 pairs.
+        Architecture: 300 pairs of building designs, four raters. GPT is GPT Image 1 and Gemini is Gemini 2.5 Flash Image.
+      </caption>
+    </table>
+  </div>
 
-        <!-- N-image Blending -->
-        <div class="box" style="margin-top: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          <div class="content has-text-justified">
-            <h3 class="title is-4">N-Image Blending</h3>
-            <p>
-              Vibe Space can blend multiple images simultaneously, discovering shared attributes across multiple concepts.
-            </p>
-            <img src="./static/images/figures/dog_ram_horse.png" alt="N-image blending" style="width: 95%; margin: 1rem auto; border-radius: 10px; display: block;">
-          </div>
-        </div>
-      </div>
-    </div>
+  <div class="blog-prose">
+    <p>
+      On the hard pairs, people chose our blend three times as often as the next method. On the easy pairs, GPT was chosen most often.
+      The advantage of Vibe Space grows with difficulty. This fits the picture from the start of the page:
+      when two images are close, the familiar path is good enough, and when they are far apart, a method has to cross the rare region.
+      The Architecture pairs are more closely related than the Totally Looks Like pairs, which may explain the small margin over CLIP Avg there.
+    </p>
+
+    <h3>3. Estimate difficulty without people</h3>
+    <p>
+      Cognitive psychology suggests that creative people connect distant concepts through intermediate ones
+      instead of jumping directly from one to the other.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/apple_house.png" alt="Two paths starting from apple: a short one to pear labeled less creative, and a longer one through tree and wood to house labeled more creative" loading="lazy">
+    <figcaption>
+      <strong>A longer path through intermediate concepts.</strong>
+      From <em>apple</em> to <em>pear</em> is one obvious step. From <em>apple</em> to <em>house</em> takes a route through <em>tree</em> and <em>wood</em>.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      If that is right, a difficult pair should need a longer and more curved path in feature space.
+      We measure this with a <strong>Path Nonlinearity Score (PNS)</strong>. It compares the path decoded from Vibe Space
+      with the straight line in CLIP space, using two quantities: how much longer the curved path is, and how much it changes direction along the way.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures/pns_with_plot.png" alt="Top: for two image pairs, the straight path and the Vibe-decoded path projected with PCA, next to the blends each path produces. Bottom: a bar chart of the PNS difference for 24 comparisons." loading="lazy">
+    <figcaption>
+      <strong>Path Nonlinearity Score.</strong>
+      Top: two image pairs. Blue is the straight path in CLIP space and orange is the path decoded from Vibe Space, both projected to two dimensions.
+      The image rows show the blends along each path.
+      The pair that raters found easier (two cars) bends less than the harder pair (a cartoon cat and a man).
+      Bottom: each bar is one comparison between two image pairs. It shows the PNS of the pair that raters called harder, minus the PNS of the other.
+      A bar above zero means PNS agrees with the raters.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      On comparisons where at least 66% of raters agreed, PNS picked the same pair as the raters 80.0% of the time.
+      This makes PNS a practical tool for finding challenging image pairs without a user study.
+    </p>
+
+    <h3>4. Ask an LLM to be the judge</h3>
+    <p>
+      Human studies are expensive, so we also asked GPT-5 to pick the best blend for each pair, reasoning step by step.
+      Its choice matched the raters' first choice 35.7% of the time on Totally Looks Like, where chance is 25%.
+      It matched one of the raters' top two choices 55.1% of the time.
+      The LLM is a useful first approximation and not yet a replacement for people.
+    </p>
+    <p>
+      Its mistakes repeat the pattern from earlier on this page. Either the LLM names the wrong shared attribute,
+      or it names the right one and then lets irrelevant attributes such as color and texture decide.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures/llm_failures.png" alt="A football player and a puppet. The LLM prefers the GPT output, humans prefer ours. The LLM identifies hairstyle but bases its choice on texture and color." loading="lazy">
+    <figcaption>
+      <strong>Right attribute, wrong decision.</strong>
+      The LLM correctly names the hairstyle as the main shared attribute, then prefers GPT's output for its felt texture and blue jersey.
+      Human raters prefer our output.
+    </figcaption>
+  </figure>
+
+  <figure class="blog-figure">
+    <img src="./static/images/figures/human_llm_agreement.png" alt="Four image pairs with blends from four methods, marked with the blend preferred by humans and the blend preferred by the LLM" loading="lazy">
+    <figcaption>
+      <strong>Where people and the LLM agree and disagree.</strong>
+      The icons under each row mark the blend chosen by human raters and the blend chosen by the LLM.
+      Below each pair are the main attributes listed by the LLM, with a check on the relevant one and a cross on the irrelevant ones.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3>A caution about standard metrics</h3>
+    <p>
+      Standard metrics for image morphing, such as LPIPS and FID, reward smooth transitions and realistic frames.
+      They do not ask whether the blend follows the right attribute, and they can prefer a method whose blends look worse.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/blog/standard-metrics.jpg" alt="Blends of a queen playing card and a woman's face from Vibe Space, AID and DiffMorpher" loading="lazy">
+  </figure>
+  <div class="blog-table-wrap">
+    <table class="table is-striped">
+      <thead>
+        <tr>
+          <th rowspan="2">Method</th>
+          <th colspan="3" style="text-align: center;">Totally Looks Like</th>
+          <th colspan="3" style="text-align: center;">Architecture</th>
+        </tr>
+        <tr>
+          <th>Smooth. &uarr;</th><th>Consis. &darr;</th><th>FID &darr;</th>
+          <th>Smooth. &uarr;</th><th>Consis. &darr;</th><th>FID &darr;</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Vibe Space</td><td><strong>0.874</strong></td><td>0.226</td><td>134.70</td><td><strong>0.876</strong></td><td>0.223</td><td>64.81</td></tr>
+        <tr><td>AID</td><td>0.818</td><td>0.235</td><td>131.03</td><td>0.810</td><td>0.223</td><td>76.14</td></tr>
+        <tr><td>DiffMorpher</td><td>0.737</td><td><strong>0.148</strong></td><td><strong>121.30</strong></td><td>0.743</td><td><strong>0.159</strong></td><td><strong>51.35</strong></td></tr>
+      </tbody>
+      <caption>
+        <strong>Standard metrics can mislead.</strong>
+        Smooth. and Consis. are LPIPS smoothness and LPIPS consistency. DiffMorpher has the best consistency and FID on both datasets,
+        yet its blends are visibly poor: the frames in the image above mostly fade one input into the other.
+      </caption>
+    </table>
   </div>
 </section>
-  
-<section id="evaluation" class="section"> 
-  <div class="container is-max-desktop">
-    <!-- 4. Evaluation -->
-    <div class="columns is-centered">
-      <div class="column is-">
-        <h2 class="title is-2">Evaluation</h2>
 
-        <div class="content has-text-justified">
-          <h3 class="title is-4">What Makes a Blend Creative?</h3>
-          <p style="margin-bottom: 1rem;">
-            Cognitive psychology suggests that more creative individuals can connect more distant or weakly linked concepts. 
-            They move through intermediate associations, following nonlinear paths across clusters of related concepts.
-          </p>
-          <img src="./static/images/apple_house.png" alt="Creativity diagram: more creative vs less creative paths" style="width: 80%; margin: 1rem auto; border-radius: 10px; display: block;">
-          <p style="margin-bottom: 1rem;">
-            Rather than jumping directly between remote ideas (e.g., <em>apple</em> → <em>house</em>), they move through intermediate 
-            associations (e.g., <em>apple</em> → <em>tree</em> → <em>wood</em> → <em>house</em>), following nonlinear paths across 
-            clusters of related concepts.
-          </p>
-        </div>
+<!-- 9. Failure cases -->
+<section id="failure-cases" class="blog-section">
+  <div class="blog-prose">
+    <h2>Where it fails</h2>
+    <p>
+      Four failure cases, each with what you see and why it happens.
+    </p>
 
-        <div class="content has-text-justified">
-          <h3 class="title is-4">How do humans rate the creativity of a blend?</h3>
-          <p>
-            To gauge human perceptions of creativity, we ask raters to compare different image pairs along two related but distinct axes:
-          </p>
-          <ul style="padding-left: 2rem; list-style-type: disc;">
-            <li><strong>Creative Potential:</strong> How much the content of the image pair allows for an interesting or compelling blend.</li>
-            <li><strong>Blend Difficulty:</strong> How challenging it would be to create a coherent hybrid that fuses the shared attributes.</li>
-          </ul>
-          <img src="./static/images/figures/human_creativity.png" alt="Human creativity evaluation" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-          <!-- <p>
-            These axes are informed by cognitive psychology studies suggesting that human creativity involves both attention and cognitive 
-            control to produce meaningful connections between concepts. We observe that image pairs with higher Blend Difficulty tend to 
-            have higher Creative Potential and are generally more conceptually different.
-          </p> -->
-        </div>
+    <h3>Entangled vibes</h3>
+    <p>
+      <strong>What you see:</strong> negative vibe control does not cleanly remove the attribute it was asked to remove.
+      Below, the blending pair changes both car type and color. The negative pair targets color only,
+      but the result is not a clean change of car type alone.
+    </p>
+    <p>
+      <strong>Why:</strong> the method assumes that different vibes occupy separate directions in feature space.
+      When two attributes are entangled, one cannot be filtered out cleanly.
+    </p>
+  </div>
 
-        <div class="content has-text-justified">
-          <h3 class="title is-4">How to estimate blend difficulty?</h3>
-          <p style="margin-bottom: 1rem;">
-            We hypothesize that blending conceptually distant pairs involves traversing longer, curved paths in pretrained feature spaces, compared to blending nearby pairs.
-          </p>
-          <p style="margin-bottom: 0.5rem;">To estimate the difficulty of blending two images, we define a <strong>Path Nonlinearity Score (PNS)</strong>:</p>
-          <ul style="margin-left: 2rem; margin-bottom: 1rem; list-style-type: disc;">
-            <li>PNS measures how much a path decoded from Vibe Space deviates from linear interpolation in CLIP space</li>
-            <li>Specifically, we quantify <strong>excess path length</strong> and <strong>directional changes</strong></li>
-            <li>Higher PNS indicates the path traverses multiple intermediate regions of feature space</li>
-          </ul>
-          <p>
-            This PNS metric serves as a computational proxy for conceptual distance: higher PNS means greater blend difficulty.
-          </p>
-          <img src="./static/images/figures/pns_with_plot.png" alt="PNS curve" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-        </div>
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures/neg_vibe_fail.png" alt="A failed negative vibe example with cars: color change was marked as negative but the generated blends still change color" loading="lazy">
+    <figcaption><strong>Entangled vibes.</strong> Car type and color cannot be separated in this example.</figcaption>
+  </figure>
 
-      </div>
-    </div>
-    <!--/ Evaluation. -->
+  <div class="blog-prose">
+    <h3>Extrapolation that goes nowhere</h3>
+    <p>
+      <strong>What you see:</strong> pushing \(\alpha\) beyond 1 does not always exaggerate the attribute. Below, the images barely change after \(\alpha = 1\).
+    </p>
+    <p>
+      <strong>Why:</strong> the Vibe Space is fitted to the input images. Beyond them, nothing guarantees that the change continues in the same way.
+    </p>
+  </div>
 
-    <!-- 5. Failure Cases -->
-    <div class="columns is-centered" id="failure-cases">
-      <div class="column is-full-width">
-        <h2 class="title is-2">Failure Cases</h2>
-        
-        <div class="box" style="margin-top: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          <div class="content has-text-justified">
-            <h3 class="title is-4">Entangled Vibes</h3>
-            <p style="margin-bottom: 1rem;">
-              Negative vibe blending fails when desired and undesired attributes are entangled in feature space. 
-              The method assumes vibes can be separated into distinct subspaces, but entangled attributes cannot be cleanly filtered.
-            </p>
-            <img src="./static/images/figures/neg_vibe_fail.png" alt="Negative vibe failure" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-            <p class="is-size-7 has-text-grey" style="margin-top: 0.5rem;">
-              Example: Positive inputs capture both style (car type) and color changes. Negative inputs target only color, 
-              but style and color are entangled, making separation difficult.
-            </p>
-          </div>
-        </div>
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures/extrapolate_fail.png" alt="Interpolation and extrapolation between two views of a teddy bear; the extrapolated images look almost the same as input B" loading="lazy">
+    <figcaption><strong>Extrapolation uncertainty.</strong> Between the inputs the bear rotates. Past input B it mostly stays put.</figcaption>
+  </figure>
 
-        <div class="box" style="margin-top: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          <div class="content has-text-justified">
-            <h3 class="title is-4">Extrapolation Uncertainty</h3>
-            <p>
-              Extrapolating beyond α > 1 does not always produce meaningful attribute exaggeration. 
-              The transformation may not continue as expected, limiting reliable extrapolation.
-            </p>
-            <img src="./static/images/figures/extrapolate_fail.png" alt="Extrapolation failure" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-          </div>
-        </div>
+  <div class="blog-prose">
+    <h3>Wrong region matching</h3>
+    <p>
+      <strong>What you see:</strong> incoherent blends, or parts of one object fused with the wrong parts of the other.
+    </p>
+    <p>
+      <strong>Why:</strong> the matching between segments of the two images is unsupervised and changes with the random seed.
+      When the match is wrong, the blend degrades sharply.
+    </p>
+  </div>
 
-        <div class="box" style="margin-top: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          <div class="content has-text-justified">
-            <h3 class="title is-4">Correspondence Failure</h3>
-            <p style="margin-bottom: 1rem;">
-              Vibe Space relies on unsupervised region-level correspondence matching between DINO token clusters. 
-              This determines which semantic regions should be merged, but the matching is not always reliable.
-            </p>
-            <img src="./static/images/figures_appendix/fail_correspondence.png" alt="Correspondence failure" style="width: 100%; margin: 1rem 0; border-radius: 10px;">
-            <p>
-              <strong>Impact:</strong> When correspondence is incorrect (varies by random seeds), blends degrade significantly, 
-              producing incoherent or mismatched object-part combinations.
-            </p>
-          </div>
-        </div>
+  <figure class="blog-figure">
+    <img src="./static/images/figures_appendix/fail_correspondence.png" alt="Three different segment matchings between a man and a chocolate-topped banana, and the blends each matching produces" loading="lazy">
+    <figcaption>
+      <strong>Correspondence failure.</strong>
+      Three runs with different matchings. The first is correct and gives a clean blend. The other two match the wrong regions, and the blends degrade.
+    </figcaption>
+  </figure>
 
-        <div class="box" style="margin-top: 2rem; border: 1px solid #e8e8e8; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          <div class="content has-text-justified">
-            <h3 class="title is-4">Reconstruction Failure</h3>
-            <p style="margin-bottom: 1rem;">
-              Our method depends on IP-Adapter (Stable Diffusion) to generate images from dense CLIP features. However, IP-Adapter reliability varies:
-            </p>
-            <ul style="margin-left: 2rem; list-style-type: disc;">
-              <li><strong>In-distribution:</strong> Consistently reconstructs (e.g., human faces) across random seeds</li>
-              <li><strong>Out-of-distribution:</strong> Produces unstable and inconsistent reconstructions</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!--/ Failure Cases. -->
+  <div class="blog-prose">
+    <h3>The image generator cannot draw it</h3>
+    <p>
+      <strong>What you see:</strong> the generated image drifts from its target and changes from one random seed to the next.
+    </p>
+    <p>
+      <strong>Why:</strong> we rely on IP-Adapter to turn CLIP features into pixels. It reconstructs familiar content such as human faces consistently.
+      On less familiar content it is unstable, and no path through feature space can fix that.
+    </p>
+  </div>
 
+  <figure class="blog-figure is-text-width">
+    <img src="./static/images/figures_appendix/ipa_recon.png" alt="Three inputs, a face, a cartoon pig and a hand, each reconstructed by IP-Adapter with four random seeds" loading="lazy">
+    <figcaption>
+      <strong>Reconstruction with four random seeds.</strong>
+      The face is stable. The cartoon character and the hand vary from seed to seed.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      One open problem sits outside the method. Finding image pairs that are both compelling and hard to blend is still done by hand.
+      PNS is a first tool for searching for them.
+    </p>
+  </div>
+</section>
+
+<!-- 10. Takeaway -->
+<section id="takeaway" class="blog-section blog-takeaway">
+  <div class="blog-prose">
+    <h2>Takeaway</h2>
+    <ol>
+      <li>A creative blend follows the vibe: the attribute that two images share. People find it easily, and current models often miss it.</li>
+      <li>In feature space, the path that follows the vibe is curved, and straight lines fall into holes.</li>
+      <li>Vibe Space builds, from the input images alone, coordinates in which that path is a straight line.</li>
+    </ol>
+    <p>
+      There is a wider point behind this project. The images a large model has learned occupy a small, low-dimensional,
+      curved part of its feature space. Taking that geometry seriously turns classical tools from manifold learning,
+      such as graphs, eigenvectors and geodesics, into practical ways to understand these models and to get more out of them.
+      Here they let a generator that tends to repeat familiar images find a lute between a violin and a guitar.
+    </p>
   </div>
 </section>
 
@@ -767,4 +1199,3 @@
 
 </body>
 </html>
-
